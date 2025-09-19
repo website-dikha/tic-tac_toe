@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align:center; background:#f4f4f9; }
+    h1 { margin-top:20px; }
+    #board {
+      display:grid;
+      grid-template-columns: repeat(3,100px);
+      grid-template-rows: repeat(3,100px);
+      gap:5px;
+      justify-content:center;
+      margin:20px auto;
+    }
+    .cell {
+      width:100px; height:100px;
+      background:#fff; border-radius:10px;
+      display:flex; justify-content:center; align-items:center;
+      font-size:2.5rem; font-weight:bold; cursor:pointer;
+      box-shadow:0 2px 6px rgba(0,0,0,0.2);
+    }
+    .cell.taken { cursor:not-allowed; }
+    #status { margin:15px; font-size:1.2rem; font-weight:bold; }
+    button {
+      padding:10px 15px; border:none; border-radius:6px;
+      background:#007bff; color:#fff; cursor:pointer;
+    }
+    button:hover { background:#0056b3; }
+  </style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div id="status">Giliran: X</div>
+  <div id="board"></div>
+  <button onclick="resetGame()">Ulangi Permainan</button>
+
+  <script>
+    const board = document.getElementById("board");
+    const statusText = document.getElementById("status");
+    let currentPlayer = "X";
+    let gameActive = true;
+    let cells = ["","","","","","","","",""];
+
+    function renderBoard(){
+      board.innerHTML = "";
+      cells.forEach((cell, index) => {
+        const cellDiv = document.createElement("div");
+        cellDiv.classList.add("cell");
+        cellDiv.textContent = cell;
+        if(cell !== "") cellDiv.classList.add("taken");
+        cellDiv.addEventListener("click", () => makeMove(index));
+        board.appendChild(cellDiv);
+      });
+    }
+
+    function makeMove(index){
+      if(cells[index] !== "" || !gameActive) return;
+      cells[index] = currentPlayer;
+      renderBoard();
+      if(checkWinner()){
+        statusText.textContent = `Pemain ${currentPlayer} Menang! 🎉`;
+        gameActive = false;
+      } else if(!cells.includes("")){
+        statusText.textContent = "Seri! 🤝";
+        gameActive = false;
+      } else {
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = `Giliran: ${currentPlayer}`;
+      }
+    }
+
+    function checkWinner(){
+      const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8], // baris
+        [0,3,6],[1,4,7],[2,5,8], // kolom
+        [0,4,8],[2,4,6]          // diagonal
+      ];
+      return winPatterns.some(pattern => {
+        const [a,b,c] = pattern;
+        return cells[a] && cells[a] === cells[b] && cells[a] === cells[c];
+      });
+    }
+
+    function resetGame(){
+      cells = ["","","","","","","","",""];
+      currentPlayer = "X";
+      gameActive = true;
+      statusText.textContent = "Giliran: X";
+      renderBoard();
+    }
+
+    renderBoard();
+  </script>
+</body>
+  </html>
